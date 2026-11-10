@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP Servers, Skills & Plugins IA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #090d16;
+            --surface: #111726;
+            --surface-hover: #172033;
+            --border: #1e293b;
+            --border-hover: #3b82f6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.15);
+            --accent: #8b5cf6;
+            --badge-bg: rgba(59, 130, 246, 0.12);
+            --badge-text: #60a5fa;
+            --badge-border: rgba(96, 165, 250, 0.25);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            line-height: 1.5;
+            padding: 2.5rem 1.5rem 5rem;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            margin-bottom: 2.5rem;
+            text-align: center;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            background: var(--badge-bg);
+            border: 1px solid var(--badge-border);
+            color: var(--badge-text);
+            font-size: 0.825rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            letter-spacing: 0.02em;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #ffffff 30%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.75rem;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        /* Search & Filters */
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            margin-bottom: 2.5rem;
+            background: rgba(17, 23, 38, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.25rem;
+        }
+
+        .search-box {
+            position: relative;
+            width: 100%;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 1.1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 1.25rem;
+            height: 1.25rem;
+            stroke: var(--text-muted);
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 0.85rem 1rem 0.85rem 3rem;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .search-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.45rem 0.9rem;
+            border-radius: 9999px;
+            font-size: 0.825rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            font-family: inherit;
+        }
+
+        .filter-btn:hover {
+            color: var(--text-main);
+            border-color: #334155;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+            border-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .results-count {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+            padding-left: 0.25rem;
+            font-weight: 500;
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 1.25rem;
+        }
+
+        /* Card */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: #334155;
+            background: var(--surface-hover);
+            box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .card-title-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .card-author {
+            font-size: 0.75rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-main);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: color 0.15s ease;
+        }
+
+        .card-title:hover {
+            color: var(--primary);
+        }
+
+        .link-icon {
+            width: 0.95rem;
+            height: 0.95rem;
+            stroke: currentColor;
+            opacity: 0.7;
+            transition: transform 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .card-title:hover .link-icon {
+            transform: translate(2px, -2px);
+            opacity: 1;
+        }
+
+        .card-badge {
+            font-size: 0.725rem;
+            font-weight: 600;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            background: var(--badge-bg);
+            color: var(--badge-text);
+            border: 1px solid var(--badge-border);
+            white-space: nowrap;
+            align-self: flex-start;
+        }
+
+        .card-body {
+            flex-grow: 1;
+            margin-bottom: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .desc-line {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            line-height: 1.45;
+        }
+
+        .desc-line.secondary {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .card-footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-url {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: #64748b;
+            text-decoration: none;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 250px;
+        }
+
+        .action-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            border-radius: 6px;
+            padding: 0.3rem 0.6rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: all 0.15s ease;
+        }
+
+        .action-btn:hover {
+            color: var(--text-main);
+            border-color: #475569;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        @media (max-width: 640px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            h1 {
+                font-size: 1.85rem;
+            }
+            body {
+                padding: 1.5rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                Écosystème Agents & LLM
+            </div>
+            <h1>MCP Servers, Plugins & Agent Skills</h1>
+            <p class="subtitle">Catalogue curaté des serveurs MCP, compétences d'agents et plugins pour décupler la puissance de Claude Code, Cursor et de vos assistants IA.</p>
+        </header>
+
+        <div class="controls">
+            <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="searchInput" class="search-input" placeholder="Rechercher par nom, auteur, mot-clé (token, UI, mémoire, git)...">
+            </div>
+            <div class="filter-tags">
+                <button class="filter-btn active" data-filter="all">Tous (49)</button>
+                <button class="filter-btn" data-filter="mcp">MCP Servers</button>
+                <button class="filter-btn" data-filter="skills">Agent Skills</button>
+                <button class="filter-btn" data-filter="plugin">Plugins</button>
+                <button class="filter-btn" data-filter="optimization">Optimisation Tokens</button>
+                <button class="filter-btn" data-filter="memory">Mémoire & Graphes</button>
+                <button class="filter-btn" data-filter="design">Design & UI</button>
+                <button class="filter-btn" data-filter="framework">Frameworks & Agents</button>
+            </div>
+        </div>
+
+        <div class="results-count" id="resultsCount">Affichage de 49 outils</div>
+
+        <main class="grid" id="toolsGrid">
+            <article class="card" data-tag="memory" data-search="graphify graphify-labs agent skill / knowledge graph transforme n'importe quel dossier de code, schéma sql, script et documentation en un graphe de connaissances navigable. permet aux agents (claude code, cursor, codex) d'interroger conjointement le code applicatif, la base de données et l'infrastructure.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">Graphify-Labs</span>
+                        <a href="https://github.com/Graphify-Labs/graphify" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Graphify
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Agent Skill / Knowledge Graph</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Transforme n&#x27;importe quel dossier de code, schéma SQL, script et documentation en un graphe de connaissances navigable.</p>
+                    <p class="desc-line secondary">Permet aux agents (Claude Code, Cursor, Codex) d&#x27;interroger conjointement le code applicatif, la base de données et l&#x27;infrastructure.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/Graphify-Labs/graphify" target="_blank" rel="noopener noreferrer" class="card-url">github:Graphify-Labs/graphify</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/Graphify-Labs/graphify'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="design" data-search="diagram design cathrynlavery claude code skill fournit 38 types de diagrammes éditoriaux professionnels autonomes en pur html + svg pour claude code, codex et pi. élimine le rendu imprécis de mermaid pour produire des visualisations d'architecture technique nettes et prêtes pour la production.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">cathrynlavery</span>
+                        <a href="https://github.com/cathrynlavery/diagram-design" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Diagram Design
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Claude Code Skill</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Fournit 38 types de diagrammes éditoriaux professionnels autonomes en pur HTML + SVG pour Claude Code, Codex et Pi.</p>
+                    <p class="desc-line secondary">Élimine le rendu imprécis de Mermaid pour produire des visualisations d&#x27;architecture technique nettes et prêtes pour la production.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/cathrynlavery/diagram-design" target="_blank" rel="noopener noreferrer" class="card-url">github:cathrynlavery/diagram-design</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/cathrynlavery/diagram-design'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="plugin" data-search="claude code skills (obsidian plugin) obsidian community obsidian plugin / skills plugin obsidian permettant d'intégrer, d'exécuter et d'invoquer les compétences de claude code directement depuis votre second cerveau. automatise la synthèse, le maillage de liens et la génération de notes structurées au sein de votre coffre obsidian.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">Obsidian Community</span>
+                        <a href="https://community.obsidian.md/plugins/claude-code-skills" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Claude Code Skills (Obsidian Plugin)
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Obsidian Plugin / Skills</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Plugin Obsidian permettant d&#x27;intégrer, d&#x27;exécuter et d&#x27;invoquer les compétences de Claude Code directement depuis votre second cerveau.</p>
+                    <p class="desc-line secondary">Automatise la synthèse, le maillage de liens et la génération de notes structurées au sein de votre coffre Obsidian.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://community.obsidian.md/plugins/claude-code-skills" target="_blank" rel="noopener noreferrer" class="card-url">community.obsidian.md/plugins/cl...</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://community.obsidian.md/plugins/claude-code-skills'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="directory" data-search="awesome claude code hesreallyhim répertoire curaté / écosystème catalogue communautaire de référence regroupant les compétences les plus avancées, agents spécialisés et plugins pour claude code. indispensable pour découvrir de nouveaux workflows éprouvés, des personnalisations de terminal et des extensions d'outillage.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">hesreallyhim</span>
+                        <a href="https://github.com/hesreallyhim/awesome-claude-code" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Awesome Claude Code
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Répertoire Curaté / Écosystème</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Catalogue communautaire de référence regroupant les compétences les plus avancées, agents spécialisés et plugins pour Claude Code.</p>
+                    <p class="desc-line secondary">Indispensable pour découvrir de nouveaux workflows éprouvés, des personnalisations de terminal et des extensions d&#x27;outillage.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/hesreallyhim/awesome-claude-code" target="_blank" rel="noopener noreferrer" class="card-url">github:hesreallyhim/awesome-clau...</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/hesreallyhim/awesome-claude-code'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="optimization" data-search="caveman juliusbrussee claude code skill / économie tokens compétence pour claude code qui force l'agent à adopter un style de communication ultra-concis et télégraphique (« caveman style »). permet d'économiser jusqu'à 65 % de tokens sur les explications verbeuses sans altérer la qualité ni l'exactitude du code produit.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">JuliusBrussee</span>
+                        <a href="https://github.com/juliusbrussee/caveman" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Caveman
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Claude Code Skill / Économie Tokens</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Compétence pour Claude Code qui force l&#x27;agent à adopter un style de communication ultra-concis et télégraphique (« caveman style »).</p>
+                    <p class="desc-line secondary">Permet d&#x27;économiser jusqu&#x27;à 65 % de tokens sur les explications verbeuses sans altérer la qualité ni l&#x27;exactitude du code produit.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/juliusbrussee/caveman" target="_blank" rel="noopener noreferrer" class="card-url">github:juliusbrussee/caveman</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/juliusbrussee/caveman'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="skills" data-search="scientific agent skills k-dense-ai agent skills library bibliothèque de 165 compétences scientifiques validées connectée à plus de 100 bases de données (chimie, médecine, biologie). compatible avec le standard ouvert agent skills, claude code et cursor pour métamorphoser tout llm en assistant de recherche de laboratoire.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">K-Dense-AI</span>
+                        <a href="https://github.com/k-dense-ai/scientific-agent-skills" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Scientific Agent Skills
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Agent Skills Library</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Bibliothèque de 165 compétences scientifiques validées connectée à plus de 100 bases de données (chimie, médecine, biologie).</p>
+                    <p class="desc-line secondary">Compatible avec le standard ouvert Agent Skills, Claude Code et Cursor pour métamorphoser tout LLM en assistant de recherche de laboratoire.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/k-dense-ai/scientific-agent-skills" target="_blank" rel="noopener noreferrer" class="card-url">github:k-dense-ai/scientific-age...</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/k-dense-ai/scientific-agent-skills'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="framework" data-search="ai job search madslorentzen claude code framework framework local articulé autour de claude code pour évaluer des offres d'emploi, analyser les critères et adapter vos cvs. rédige automatiquement des lettres de motivation sur-mesure et génère des simulations d'entretiens techniques ciblés.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">MadsLorentzen</span>
+                        <a href="https://github.com/MadsLorentzen/ai-job-search" target="_blank" rel="noopener noreferrer" class="card-title">
+                            AI Job Search
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Claude Code Framework</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Framework local articulé autour de Claude Code pour évaluer des offres d&#x27;emploi, analyser les critères et adapter vos CVs.</p>
+                    <p class="desc-line secondary">Rédige automatiquement des lettres de motivation sur-mesure et génère des simulations d&#x27;entretiens techniques ciblés.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/MadsLorentzen/ai-job-search" target="_blank" rel="noopener noreferrer" class="card-url">github:MadsLorentzen/ai-job-search</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/MadsLorentzen/ai-job-search'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="plugin" data-search="superpowers anthropic (claude) claude official plugin extension officielle disponible sur la marketplace de claude débloquant des capacités d'outillage étendu et d'analyse profonde. permet à l'assistant d'interagir avec des contextes massifs et d'orchestrer des séries d'actions interactives séquentielles.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">Anthropic (Claude)</span>
+                        <a href="https://claude.com/fr/marketplace/plugins/superpowers" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Superpowers
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Claude Official Plugin</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Extension officielle disponible sur la marketplace de Claude débloquant des capacités d&#x27;outillage étendu et d&#x27;analyse profonde.</p>
+                    <p class="desc-line secondary">Permet à l&#x27;assistant d&#x27;interagir avec des contextes massifs et d&#x27;orchestrer des séries d&#x27;actions interactives séquentielles.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://claude.com/fr/marketplace/plugins/superpowers" target="_blank" rel="noopener noreferrer" class="card-url">claude.com/fr/marketplace/plugin...</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://claude.com/fr/marketplace/plugins/superpowers'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="skills" data-search="book to skill virgiliojr94 claude code skill generator convertit n'importe quel livre ou manuel technique au format pdf en une compétence prête à l'emploi pour claude code. permet à l'agent de consulter la théorie, d'appliquer les concepts rigoureux du livre et de citer ses sources pendant que vous codez.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">virgiliojr94</span>
+                        <a href="https://github.com/virgiliojr94/book-to-skill" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Book to Skill
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Claude Code Skill Generator</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Convertit n&#x27;importe quel livre ou manuel technique au format PDF en une compétence prête à l&#x27;emploi pour Claude Code.</p>
+                    <p class="desc-line secondary">Permet à l&#x27;agent de consulter la théorie, d&#x27;appliquer les concepts rigoureux du livre et de citer ses sources pendant que vous codez.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/virgiliojr94/book-to-skill" target="_blank" rel="noopener noreferrer" class="card-url">github:virgiliojr94/book-to-skill</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/virgiliojr94/book-to-skill'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="design" data-search="ui/ux pro max skill nextlevelbuilder ui/ux agent skill injecte une intelligence de conception visuelle avancée pour créer des interfaces utilisateur professionnelles sur le web et mobile. guide l'agent sur les harmonies de couleurs, typographies, règles d'accessibilité wcag et agencements de design system.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">nextlevelbuilder</span>
+                        <a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill" target="_blank" rel="noopener noreferrer" class="card-title">
+                            UI/UX Pro Max Skill
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">UI/UX Agent Skill</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Injecte une intelligence de conception visuelle avancée pour créer des interfaces utilisateur professionnelles sur le web et mobile.</p>
+                    <p class="desc-line secondary">Guide l&#x27;agent sur les harmonies de couleurs, typographies, règles d&#x27;accessibilité WCAG et agencements de design system.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/nextlevelbuilder/ui-ux-pro-max-skill" target="_blank" rel="noopener noreferrer" class="card-url">github:nextlevelbuilder/ui-ux-pr...</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/nextlevelbuilder/ui-ux-pro-max-skill'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="framework" data-search="openmontage calesthio agentic studio / skills premier système open source de production vidéo agentique regroupant 12 pipelines et plus de 700 fichiers de compétences ia. transforme un assistant de programmation en studio de montage autonome capable de scénariser, découper et assembler des séquences.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">calesthio</span>
+                        <a href="https://github.com/calesthio/OpenMontage" target="_blank" rel="noopener noreferrer" class="card-title">
+                            OpenMontage
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Agentic Studio / Skills</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Premier système open source de production vidéo agentique regroupant 12 pipelines et plus de 700 fichiers de compétences IA.</p>
+                    <p class="desc-line secondary">Transforme un assistant de programmation en studio de montage autonome capable de scénariser, découper et assembler des séquences.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/calesthio/OpenMontage" target="_blank" rel="noopener noreferrer" class="card-url">github:calesthio/OpenMontage</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/calesthio/OpenMontage'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="mcp" data-search="codebase memory mcp deusdata mcp server (mémoire) serveur mcp persistant fournissant une mémoire contextuelle à long terme sur l'ensemble de votre base de code applicative. retient les choix d'architecture, conventions et dépendances clés pour préserver le fil conducteur d'une session de dev à l'autre.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">DeusData</span>
+                        <a href="https://github.com/DeusData/codebase-memory-mcp/blob/main/README.md" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Codebase Memory MCP
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">MCP Server (Mémoire)</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Serveur MCP persistant fournissant une mémoire contextuelle à long terme sur l&#x27;ensemble de votre base de code applicative.</p>
+                    <p class="desc-line secondary">Retient les choix d&#x27;architecture, conventions et dépendances clés pour préserver le fil conducteur d&#x27;une session de dev à l&#x27;autre.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/DeusData/codebase-memory-mcp/blob/main/README.md" target="_blank" rel="noopener noreferrer" class="card-url">github:DeusData/codebase-memory-...</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/DeusData/codebase-memory-mcp/blob/main/README.md'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="skills" data-search="i have adhd ayghri claude code skill / ergonomie skill empêchant l'agent d'ensevelir les réponses sous des pavés verbeux en imposant des retours visuels, concis et sans détour. idéal pour les développeurs atteints de tdah ou ceux recherchant une efficacité maximale sans bruit cognitif superflu.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">ayghri</span>
+                        <a href="https://github.com/ayghri/i-have-adhd" target="_blank" rel="noopener noreferrer" class="card-title">
+                            I Have ADHD
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Claude Code Skill / Ergonomie</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Skill empêchant l&#x27;agent d&#x27;ensevelir les réponses sous des pavés verbeux en imposant des retours visuels, concis et sans détour.</p>
+                    <p class="desc-line secondary">Idéal pour les développeurs atteints de TDAH ou ceux recherchant une efficacité maximale sans bruit cognitif superflu.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/ayghri/i-have-adhd" target="_blank" rel="noopener noreferrer" class="card-url">github:ayghri/i-have-adhd</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/ayghri/i-have-adhd'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="skills" data-search="skills for real engineers mattpocock agent skills collection collection de compétences d'ingénierie typescript et frontend extraites directement du dossier `.agents` de matt pocock. inculque à vos agents des réflexes de typage strict, de refactorisation sans régression et d'architecture moderne.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">mattpocock</span>
+                        <a href="https://github.com/mattpocock/skills/tree/main" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Skills for Real Engineers
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Agent Skills Collection</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Collection de compétences d&#x27;ingénierie TypeScript et frontend extraites directement du dossier `.agents` de Matt Pocock.</p>
+                    <p class="desc-line secondary">Inculque à vos agents des réflexes de typage strict, de refactorisation sans régression et d&#x27;architecture moderne.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/mattpocock/skills/tree/main" target="_blank" rel="noopener noreferrer" class="card-url">github:mattpocock/skills/tree/main</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/mattpocock/skills/tree/main'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="skills" data-search="papermorph dozentwelve agent skill / narration interactive compétence ia transformant des livres et textes denses en expériences web interactives, animées et sonorisées. mélange génération d'illustrations de scènes, voix narrative et graphismes dynamiques pour vulgariser tout sujet complexe.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">DozenTwelve</span>
+                        <a href="https://github.com/DozenTwelve/Papermorph" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Papermorph
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Agent Skill / Narration Interactive</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Compétence IA transformant des livres et textes denses en expériences web interactives, animées et sonorisées.</p>
+                    <p class="desc-line secondary">Mélange génération d&#x27;illustrations de scènes, voix narrative et graphismes dynamiques pour vulgariser tout sujet complexe.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/DozenTwelve/Papermorph" target="_blank" rel="noopener noreferrer" class="card-url">github:DozenTwelve/Papermorph</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/DozenTwelve/Papermorph'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="mcp" data-search="penpot mcp server penpot mcp server (design vectoriel) serveur mcp officiel de penpot permettant aux agents ia de lire, inspecter et manipuler des maquettes ui open source. rapproche le code de la conception visuelle en permettant aux agents d'extraire styles, tokens et composants sans passer par figma.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">Penpot</span>
+                        <a href="https://penpot.app/ai/mcp-server" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Penpot MCP Server
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">MCP Server (Design Vectoriel)</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Serveur MCP officiel de Penpot permettant aux agents IA de lire, inspecter et manipuler des maquettes UI open source.</p>
+                    <p class="desc-line secondary">Rapproche le code de la conception visuelle en permettant aux agents d&#x27;extraire styles, tokens et composants sans passer par Figma.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://penpot.app/ai/mcp-server" target="_blank" rel="noopener noreferrer" class="card-url">penpot.app/ai/mcp-server</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://penpot.app/ai/mcp-server'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="mcp" data-search="n8n mcp server n8n mcp server (automatisation) connecteur mcp officiel reliant votre assistant de code (claude, cursor) à votre serveur d'automatisation n8n. permet à l'agent d'auditer vos workflows, de déclencher des déclencheurs distants et de concevoir des intégrations api complexes.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">n8n</span>
+                        <a href="https://docs.n8n.io/connect/connect-to-n8n-mcp-server" target="_blank" rel="noopener noreferrer" class="card-title">
+                            n8n MCP Server
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">MCP Server (Automatisation)</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Connecteur MCP officiel reliant votre assistant de code (Claude, Cursor) à votre serveur d&#x27;automatisation n8n.</p>
+                    <p class="desc-line secondary">Permet à l&#x27;agent d&#x27;auditer vos workflows, de déclencher des déclencheurs distants et de concevoir des intégrations API complexes.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://docs.n8n.io/connect/connect-to-n8n-mcp-server" target="_blank" rel="noopener noreferrer" class="card-url">docs.n8n.io/connect/connect-to-n...</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://docs.n8n.io/connect/connect-to-n8n-mcp-server'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="mcp" data-search="headroom headroomlabs-ai mcp server / proxy de compression serveur mcp et proxy qui compresse les sorties de terminal, logs bruts et fragments rag avant transmission au llm. réduit de 20 % les tokens sur le code et de 60 à 95 % sur les flux json sans aucune dégradation de la précision des réponses.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">headroomlabs-ai</span>
+                        <a href="https://github.com/headroomlabs-ai/headroom" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Headroom
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">MCP Server / Proxy de Compression</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Serveur MCP et proxy qui compresse les sorties de terminal, logs bruts et fragments RAG avant transmission au LLM.</p>
+                    <p class="desc-line secondary">Réduit de 20 % les tokens sur le code et de 60 à 95 % sur les flux JSON sans aucune dégradation de la précision des réponses.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/headroomlabs-ai/headroom" target="_blank" rel="noopener noreferrer" class="card-url">github:headroomlabs-ai/headroom</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/headroomlabs-ai/headroom'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="optimization" data-search="graft trailhq agent context accelerator surcouche d'optimisation pour claude code, cursor, codex et gemini délivrant une compréhension contextuelle ciblée de la codebase. accélère les cycles de dev et réduit les dépenses d'api en ne sélectionnant que les modules de code strictement utiles à la requête.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">trailhq</span>
+                        <a href="https://github.com/trailhq/Graft" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Graft
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Agent Context Accelerator</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Surcouche d&#x27;optimisation pour Claude Code, Cursor, Codex et Gemini délivrant une compréhension contextuelle ciblée de la codebase.</p>
+                    <p class="desc-line secondary">Accélère les cycles de dev et réduit les dépenses d&#x27;API en ne sélectionnant que les modules de code strictement utiles à la requête.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/trailhq/Graft" target="_blank" rel="noopener noreferrer" class="card-url">github:trailhq/Graft</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/trailhq/Graft'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="optimization" data-search="rtk (rust token killer) rtk-ai cli proxy / économie tokens binaire autonome en rust agissant comme un filtre cli pour condenser drastiquement les retours des commandes de développement. diminue de 60 à 90 % la consommation de tokens des agents ia lors de l'exécution de builds, linters et suites de tests.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">rtk-ai</span>
+                        <a href="https://github.com/rtk-ai/rtk" target="_blank" rel="noopener noreferrer" class="card-title">
+                            RTK (Rust Token Killer)
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">CLI Proxy / Économie Tokens</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Binaire autonome en Rust agissant comme un filtre CLI pour condenser drastiquement les retours des commandes de développement.</p>
+                    <p class="desc-line secondary">Diminue de 60 à 90 % la consommation de tokens des agents IA lors de l&#x27;exécution de builds, linters et suites de tests.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/rtk-ai/rtk" target="_blank" rel="noopener noreferrer" class="card-url">github:rtk-ai/rtk</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/rtk-ai/rtk'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="directory" data-search="the agent skills directory skills.sh annuaire de compétences répertoire public regroupant des compétences standardisées et des capacités prêtes à l'emploi pour enrichir les agents autonomes. permet d'explorer par catégorie, de comparer les capacités et de copier en un clic les spécifications de skills éprouvés.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">skills.sh</span>
+                        <a href="https://www.skills.sh/" target="_blank" rel="noopener noreferrer" class="card-title">
+                            The Agent Skills Directory
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Annuaire de Compétences</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Répertoire public regroupant des compétences standardisées et des capacités prêtes à l&#x27;emploi pour enrichir les agents autonomes.</p>
+                    <p class="desc-line secondary">Permet d&#x27;explorer par catégorie, de comparer les capacités et de copier en un clic les spécifications de skills éprouvés.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://www.skills.sh/" target="_blank" rel="noopener noreferrer" class="card-url">www.skills.sh/</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://www.skills.sh/'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="skills" data-search="rea (reverse engineer anything) morluto reverse engineering agent skill méthodologie outillée permettant aux agents de décortiquer des logiciels, du comportement de surface jusqu'aux binaires natifs. guide l'ia pas-à-pas pour extraire la logique d'exécution, analyser le trafic réseau et reconstruire des architectures fermées.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">morluto</span>
+                        <a href="https://github.com/morluto/rea" target="_blank" rel="noopener noreferrer" class="card-title">
+                            REA (Reverse Engineer Anything)
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Reverse Engineering Agent Skill</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Méthodologie outillée permettant aux agents de décortiquer des logiciels, du comportement de surface jusqu&#x27;aux binaires natifs.</p>
+                    <p class="desc-line secondary">Guide l&#x27;IA pas-à-pas pour extraire la logique d&#x27;exécution, analyser le trafic réseau et reconstruire des architectures fermées.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/morluto/rea" target="_blank" rel="noopener noreferrer" class="card-url">github:morluto/rea</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/morluto/rea'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="plugin" data-search="vibe-wise nykooi1 claude code / codex plugin plugin d'apprentissage interactif pour claude code et codex transformant la génération de code en tutorat en direct. explicite les choix d'architecture et les pièges évités pendant que l'ia écrit le code pour faire progresser le développeur.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">nykooi1</span>
+                        <a href="https://github.com/nykooi1/vibe-wise" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Vibe-Wise
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Claude Code / Codex Plugin</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Plugin d&#x27;apprentissage interactif pour Claude Code et Codex transformant la génération de code en tutorat en direct.</p>
+                    <p class="desc-line secondary">Explicite les choix d&#x27;architecture et les pièges évités pendant que l&#x27;IA écrit le code pour faire progresser le développeur.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/nykooi1/vibe-wise" target="_blank" rel="noopener noreferrer" class="card-url">github:nykooi1/vibe-wise</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/nykooi1/vibe-wise'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="design" data-search="skills web creator juliobsz agent skill / award web design compétence d'agent dédiée à la création de sites web d'un niveau visuel exceptionnel à partir d'une simple phrase d'instruction. génère du code html/css/js ultra fluide doté de micro-animations, de typographies audacieuses et d'un sens du détail premium.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">juliobsz</span>
+                        <a href="https://github.com/juliobsz/skills" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Skills Web Creator
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Agent Skill / Award Web Design</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Compétence d&#x27;agent dédiée à la création de sites web d&#x27;un niveau visuel exceptionnel à partir d&#x27;une simple phrase d&#x27;instruction.</p>
+                    <p class="desc-line secondary">Génère du code HTML/CSS/JS ultra fluide doté de micro-animations, de typographies audacieuses et d&#x27;un sens du détail premium.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/juliobsz/skills" target="_blank" rel="noopener noreferrer" class="card-url">github:juliobsz/skills</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/juliobsz/skills'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="framework" data-search="esp32 iphone agent onehumanbeing hardware agent / vision permet à un modèle ia de piloter un véritable iphone via un microcontrôleur esp32 à 7$ assurant capture vidéo et entrées usb tactiles. fonctionne avec n'importe quel llm vision sans jailbreak, sans compte développeur apple et sans recourir à un mac hôte.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">onehumanbeing</span>
+                        <a href="https://github.com/onehumanbeing/esp32-iphone-agent/tree/main" target="_blank" rel="noopener noreferrer" class="card-title">
+                            ESP32 iPhone Agent
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Hardware Agent / Vision</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Permet à un modèle IA de piloter un véritable iPhone via un microcontrôleur ESP32 à 7$ assurant capture vidéo et entrées USB tactiles.</p>
+                    <p class="desc-line secondary">Fonctionne avec n&#x27;importe quel LLM vision sans jailbreak, sans compte développeur Apple et sans recourir à un Mac hôte.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/onehumanbeing/esp32-iphone-agent/tree/main" target="_blank" rel="noopener noreferrer" class="card-url">github:onehumanbeing/esp32-iphon...</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/onehumanbeing/esp32-iphone-agent/tree/main'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="memory" data-search="openviking volcengine agent memory & skills db base contextuelle auto-évolutive unifiant la mémoire d'agent, le rag de connaissances et le catalogue de compétences dynamiques. permet aux agents d'acquérir de nouvelles procédures au fil de l'eau et de retrouver instantanément la méthode optimale.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">volcengine</span>
+                        <a href="https://github.com/volcengine/OpenViking" target="_blank" rel="noopener noreferrer" class="card-title">
+                            OpenViking
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Agent Memory &amp; Skills DB</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Base contextuelle auto-évolutive unifiant la mémoire d&#x27;agent, le RAG de connaissances et le catalogue de compétences dynamiques.</p>
+                    <p class="desc-line secondary">Permet aux agents d&#x27;acquérir de nouvelles procédures au fil de l&#x27;eau et de retrouver instantanément la méthode optimale.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/volcengine/OpenViking" target="_blank" rel="noopener noreferrer" class="card-url">github:volcengine/OpenViking</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/volcengine/OpenViking'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="framework" data-search="open agent tools open-agent-tools outils & function calling collection modulaire d'outils, de serveurs de protocoles et d'intégrations pour doter les modèles de capacités d'action dans le monde réel. fournit des connecteurs standardisés pour le système de fichiers, l'exécution shell sécurisée et les requêtes tierces.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">Open-Agent-Tools</span>
+                        <a href="https://github.com/Open-Agent-Tools" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Open Agent Tools
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Outils &amp; Function Calling</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Collection modulaire d&#x27;outils, de serveurs de protocoles et d&#x27;intégrations pour doter les modèles de capacités d&#x27;action dans le monde réel.</p>
+                    <p class="desc-line secondary">Fournit des connecteurs standardisés pour le système de fichiers, l&#x27;exécution shell sécurisée et les requêtes tierces.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/Open-Agent-Tools" target="_blank" rel="noopener noreferrer" class="card-url">github:Open-Agent-Tools</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/Open-Agent-Tools'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="memory" data-search="cognee cognee ai agent memory platform plateforme open source de mémoire continue pour agents basée sur des graphes de connaissances et des représentations sémantiques. permet à vos assistants de naviguer dans l'historique complet d'un projet et de relier des concepts dispersés sans saturation de contexte.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">Cognee AI</span>
+                        <a href="https://www.cognee.ai/" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Cognee
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Agent Memory Platform</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Plateforme open source de mémoire continue pour agents basée sur des graphes de connaissances et des représentations sémantiques.</p>
+                    <p class="desc-line secondary">Permet à vos assistants de naviguer dans l&#x27;historique complet d&#x27;un projet et de relier des concepts dispersés sans saturation de contexte.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://www.cognee.ai/" target="_blank" rel="noopener noreferrer" class="card-url">www.cognee.ai/</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://www.cognee.ai/'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="framework" data-search="browser use browser-use web agent infrastructure infrastructure et bibliothèque d'automatisation permettant aux agents ia de naviguer sur n'importe quel site web comme un humain. offre une interaction complète avec le dom (clics, saisie, défilement) guidée par la vision pour automatiser des démarches en ligne.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">Browser-Use</span>
+                        <a href="https://browser-use.com/" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Browser Use
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Web Agent Infrastructure</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Infrastructure et bibliothèque d&#x27;automatisation permettant aux agents IA de naviguer sur n&#x27;importe quel site web comme un humain.</p>
+                    <p class="desc-line secondary">Offre une interaction complète avec le DOM (clics, saisie, défilement) guidée par la vision pour automatiser des démarches en ligne.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://browser-use.com/" target="_blank" rel="noopener noreferrer" class="card-url">browser-use.com/</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://browser-use.com/'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="directory" data-search="claude code templates aitmpl.com templates & configs claude code répertoire de gabarits de configuration et de fichiers de consignes pré-rédigés pour calibrer claude code selon votre stack technique. accélère la mise en place de projets en fournissant des structures de prompt éprouvées pour next.js, python, rust ou devops.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">aitmpl.com</span>
+                        <a href="https://aitmpl.com/" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Claude Code Templates
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Templates &amp; Configs Claude Code</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Répertoire de gabarits de configuration et de fichiers de consignes pré-rédigés pour calibrer Claude Code selon votre stack technique.</p>
+                    <p class="desc-line secondary">Accélère la mise en place de projets en fournissant des structures de prompt éprouvées pour Next.js, Python, Rust ou DevOps.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://aitmpl.com/" target="_blank" rel="noopener noreferrer" class="card-url">aitmpl.com/</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://aitmpl.com/'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="framework" data-search="méthode bmad bmad method méthodologie de prompt & agents méthodologie rigoureuse de formulation de contextes modulaires pour structurer les chaînes de pensée des assistants d'ia. offre des modèles de cadrage pas-à-pas pour sécuriser les décisions de l'agent et éradiquer les hallucinations en production.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">BMAD Method</span>
+                        <a href="https://docs.bmad-method.org/fr/" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Méthode BMad
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Méthodologie de Prompt &amp; Agents</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Méthodologie rigoureuse de formulation de contextes modulaires pour structurer les chaînes de pensée des assistants d&#x27;IA.</p>
+                    <p class="desc-line secondary">Offre des modèles de cadrage pas-à-pas pour sécuriser les décisions de l&#x27;agent et éradiquer les hallucinations en production.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://docs.bmad-method.org/fr/" target="_blank" rel="noopener noreferrer" class="card-url">docs.bmad-method.org/fr/</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://docs.bmad-method.org/fr/'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="framework" data-search="glm-5 agentic engineering zai-org agentic architecture framework cadre d'ingénierie agentique conçu pour franchir le cap entre le codage exploratoire et le développement logiciel d'entreprise. optimise l'orchestration multi-agents, la planification de tâches arborescentes et la gestion fine des erreurs d'outillage.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">zai-org</span>
+                        <a href="https://github.com/zai-org/GLM-5" target="_blank" rel="noopener noreferrer" class="card-title">
+                            GLM-5 Agentic Engineering
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Agentic Architecture Framework</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Cadre d&#x27;ingénierie agentique conçu pour franchir le cap entre le codage exploratoire et le développement logiciel d&#x27;entreprise.</p>
+                    <p class="desc-line secondary">Optimise l&#x27;orchestration multi-agents, la planification de tâches arborescentes et la gestion fine des erreurs d&#x27;outillage.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/zai-org/GLM-5" target="_blank" rel="noopener noreferrer" class="card-url">github:zai-org/GLM-5</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/zai-org/GLM-5'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="framework" data-search="hermes agent nous research open-source autonomous agent agent open source autonome capable de raisonnement itératif, d'appels de fonctions outillés et d'auto-correction en temps réel. déployable en local ou sur api pour accomplir des scénarios d'ingénierie et de recherche complexes en totale indépendance.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">Nous Research</span>
+                        <a href="https://hermes-agent.nousresearch.com/" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Hermes Agent
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Open-Source Autonomous Agent</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Agent open source autonome capable de raisonnement itératif, d&#x27;appels de fonctions outillés et d&#x27;auto-correction en temps réel.</p>
+                    <p class="desc-line secondary">Déployable en local ou sur API pour accomplir des scénarios d&#x27;ingénierie et de recherche complexes en totale indépendance.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://hermes-agent.nousresearch.com/" target="_blank" rel="noopener noreferrer" class="card-url">hermes-agent.nousresearch.com/</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://hermes-agent.nousresearch.com/'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="framework" data-search="manus ai manus team autonomous general agent agent généraliste autonome capable d'exécuter des missions de recherche, de code et d'analyse complexe de bout en bout. prend en charge l'exploration web, la rédaction de rapports et la création de code sans avoir besoin d'être guidé pas-à-pas.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">Manus Team</span>
+                        <a href="https://manus.im/" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Manus AI
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Autonomous General Agent</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Agent généraliste autonome capable d&#x27;exécuter des missions de recherche, de code et d&#x27;analyse complexe de bout en bout.</p>
+                    <p class="desc-line secondary">Prend en charge l&#x27;exploration web, la rédaction de rapports et la création de code sans avoir besoin d&#x27;être guidé pas-à-pas.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://manus.im/" target="_blank" rel="noopener noreferrer" class="card-url">manus.im/</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://manus.im/'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="framework" data-search="mirofish simulator mirofish agent simulation environment environnement de simulation interactif pour tester et observer des dynamiques d'agents autonomes opérant dans des mondes virtuels. permet d'évaluer la robustesse des prises de décision, la collaboration multi-agents et la résistance aux instructions contradictoires.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">MiroFish</span>
+                        <a href="https://mirofish.us/" target="_blank" rel="noopener noreferrer" class="card-title">
+                            MiroFish Simulator
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Agent Simulation Environment</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Environnement de simulation interactif pour tester et observer des dynamiques d&#x27;agents autonomes opérant dans des mondes virtuels.</p>
+                    <p class="desc-line secondary">Permet d&#x27;évaluer la robustesse des prises de décision, la collaboration multi-agents et la résistance aux instructions contradictoires.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://mirofish.us/" target="_blank" rel="noopener noreferrer" class="card-url">mirofish.us/</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://mirofish.us/'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="skills" data-search="lemo opuscar lemomo-ai claude code skill / vidéo boîte à outils de 66 styles de films générés directement en code par claude opus 5.5, sans modèle vidéo. permet de concevoir des vidéos procédurales, des animations stylisées et des rendus cinématographiques via le code.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">lemomo-ai</span>
+                        <a href="https://github.com/lemomo-ai/lemo-opuscar" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Lemo Opuscar
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Claude Code Skill / Vidéo</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Boîte à outils de 66 styles de films générés directement en code par Claude Opus 5.5, sans modèle vidéo.</p>
+                    <p class="desc-line secondary">Permet de concevoir des vidéos procédurales, des animations stylisées et des rendus cinématographiques via le code.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/lemomo-ai/lemo-opuscar" target="_blank" rel="noopener noreferrer" class="card-url">github:lemomo-ai/lemo-opuscar</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/lemomo-ai/lemo-opuscar'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="skills" data-search="console skill jakeschincariol claude code skill / émulation ensemble de 11 skills claude code pour rétro-ingénier et porter vos jeux playstation 2 vers pc. reconstruit les graphismes, le backend matériel et le mapping manette pour jouer et moder n'importe quel titre ps2.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">Jakeschincariol</span>
+                        <a href="https://github.com/Jakeschincariol/console-skill" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Console Skill
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Claude Code Skill / Émulation</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Ensemble de 11 skills Claude Code pour rétro-ingénier et porter vos jeux PlayStation 2 vers PC.</p>
+                    <p class="desc-line secondary">Reconstruit les graphismes, le backend matériel et le mapping manette pour jouer et moder n&#x27;importe quel titre PS2.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/Jakeschincariol/console-skill" target="_blank" rel="noopener noreferrer" class="card-url">github:Jakeschincariol/console-s...</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/Jakeschincariol/console-skill'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="skills" data-search="hormozi sales & cold outreach rediumvex claude code skill / business 3 compétences claude inspirées d'alex hormozi pour concevoir des offres irrésistibles et structurer un business de 0 à 10m$. rédige des campagnes de prospection à froid (cold outreach) hyper-ciblées maximisant le taux de réponse.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">rediumvex</span>
+                        <a href="https://github.com/rediumvex/hormozi-sales-cold-outreach-claude" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Hormozi Sales &amp; Cold Outreach
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Claude Code Skill / Business</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">3 compétences Claude inspirées d&#x27;Alex Hormozi pour concevoir des offres irrésistibles et structurer un business de 0 à 10M$.</p>
+                    <p class="desc-line secondary">Rédige des campagnes de prospection à froid (cold outreach) hyper-ciblées maximisant le taux de réponse.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/rediumvex/hormozi-sales-cold-outreach-claude" target="_blank" rel="noopener noreferrer" class="card-url">github:rediumvex/hormozi-sales-c...</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/rediumvex/hormozi-sales-cold-outreach-claude'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="skills" data-search="y combinator skills jona claude code skill / startup intègre tous les frameworks stratégiques et méthodologies de croissance de y combinator directement dans claude. guide l'idéation de produit, l'analyse pmf, la tarification et les présentations de levée de fonds auprès d'investisseurs.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">jona</span>
+                        <a href="https://github.com/jona/ycombinator-skills" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Y Combinator Skills
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Claude Code Skill / Startup</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Intègre tous les frameworks stratégiques et méthodologies de croissance de Y Combinator directement dans Claude.</p>
+                    <p class="desc-line secondary">Guide l&#x27;idéation de produit, l&#x27;analyse PMF, la tarification et les présentations de levée de fonds auprès d&#x27;investisseurs.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/jona/ycombinator-skills" target="_blank" rel="noopener noreferrer" class="card-url">github:jona/ycombinator-skills</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/jona/ycombinator-skills'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="skills" data-search="security audit skill cloudflare agent skill / sécurité compétence officielle d'audit de sécurité multi-phase pour agents de code (claude code, cursor) développée par cloudflare. génère des rapports d'audit structurés et vérifiés indépendamment avec preuves exploitables au format machine.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">cloudflare</span>
+                        <a href="https://github.com/cloudflare/security-audit-skill" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Security Audit Skill
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Agent Skill / Sécurité</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Compétence officielle d&#x27;audit de sécurité multi-phase pour agents de code (Claude Code, Cursor) développée par Cloudflare.</p>
+                    <p class="desc-line secondary">Génère des rapports d&#x27;audit structurés et vérifiés indépendamment avec preuves exploitables au format machine.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/cloudflare/security-audit-skill" target="_blank" rel="noopener noreferrer" class="card-url">github:cloudflare/security-audit...</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/cloudflare/security-audit-skill'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="design" data-search="pixelfx patch-gg claude code skill / pixel art bibliothèque de 244 effets visuels de pixel art en code pur accompagnée d'un skill claude code dédié. permet aux agents d'insérer, de combiner et de générer de nouveaux shaders et particules pixel-art à la demande.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">patch-gg</span>
+                        <a href="https://github.com/patch-gg/pixelfx" target="_blank" rel="noopener noreferrer" class="card-title">
+                            PixelFX
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Claude Code Skill / Pixel Art</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Bibliothèque de 244 effets visuels de pixel art en code pur accompagnée d&#x27;un skill Claude Code dédié.</p>
+                    <p class="desc-line secondary">Permet aux agents d&#x27;insérer, de combiner et de générer de nouveaux shaders et particules pixel-art à la demande.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/patch-gg/pixelfx" target="_blank" rel="noopener noreferrer" class="card-url">github:patch-gg/pixelfx</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/patch-gg/pixelfx'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="memory" data-search="floorplan haydenschmitty claude code skill / architecture cartographie interactive et vulgarisée en clair de l'architecture d'une codebase, dessinée par claude ou codex. permet de comprendre d'un coup d'œil comment s'articulent les modules, flux de données et dépendances du projet.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">haydenschmitty</span>
+                        <a href="https://github.com/haydenschmitty/floorplan" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Floorplan
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Claude Code Skill / Architecture</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Cartographie interactive et vulgarisée en clair de l&#x27;architecture d&#x27;une codebase, dessinée par Claude ou Codex.</p>
+                    <p class="desc-line secondary">Permet de comprendre d&#x27;un coup d&#x27;œil comment s&#x27;articulent les modules, flux de données et dépendances du projet.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/haydenschmitty/floorplan" target="_blank" rel="noopener noreferrer" class="card-url">github:haydenschmitty/floorplan</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/haydenschmitty/floorplan'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="skills" data-search="awesome gamedev agent skills gamedev-skills agent skill / gamedev (77 skills) collection de 77 skills game dev pour agents ia couvrant godot, unity, unreal, three.js, bevy, phaser et pygame. inclut un routeur intelligent chargeant automatiquement le bon moteur et le bon contexte pour la tâche demandée.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">gamedev-skills</span>
+                        <a href="https://github.com/gamedev-skills/awesome-gamedev-agent-skills" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Awesome GameDev Agent Skills
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Agent Skill / Gamedev (77 skills)</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Collection de 77 skills game dev pour agents IA couvrant Godot, Unity, Unreal, three.js, Bevy, Phaser et Pygame.</p>
+                    <p class="desc-line secondary">Inclut un routeur intelligent chargeant automatiquement le bon moteur et le bon contexte pour la tâche demandée.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/gamedev-skills/awesome-gamedev-agent-skills" target="_blank" rel="noopener noreferrer" class="card-url">github:gamedev-skills/awesome-ga...</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/gamedev-skills/awesome-gamedev-agent-skills'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="skills" data-search="skill video studio aaitor claude code skill / vidéo produit skill claude code dédié à la création automatisée de vidéos de présentation de produits digitaux. gère la capture réelle du navigateur, la composition graphique à votre marque et le mastering local du rendu.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">aaitor</span>
+                        <a href="https://github.com/aaitor/skill-video-studio" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Skill Video Studio
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Claude Code Skill / Vidéo Produit</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Skill Claude Code dédié à la création automatisée de vidéos de présentation de produits digitaux.</p>
+                    <p class="desc-line secondary">Gère la capture réelle du navigateur, la composition graphique à votre marque et le mastering local du rendu.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/aaitor/skill-video-studio" target="_blank" rel="noopener noreferrer" class="card-url">github:aaitor/skill-video-studio</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/aaitor/skill-video-studio'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="skills" data-search="unslop theclaymethod agent skill / dé-iaïsation skill d'agent spécialement conçu pour éliminer le style verbeux, les clichés et les tics de langage typiques de l'ia. restitue un ton direct, naturel et percutant dans vos documentations, emails et contenus rédigés.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">theclaymethod</span>
+                        <a href="https://github.com/theclaymethod/unslop" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Unslop
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Agent Skill / Dé-IAïsation</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Skill d&#x27;agent spécialement conçu pour éliminer le style verbeux, les clichés et les tics de langage typiques de l&#x27;IA.</p>
+                    <p class="desc-line secondary">Restitue un ton direct, naturel et percutant dans vos documentations, emails et contenus rédigés.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/theclaymethod/unslop" target="_blank" rel="noopener noreferrer" class="card-url">github:theclaymethod/unslop</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/theclaymethod/unslop'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="skills" data-search="skill animateur 3d gabriel thomias claude skill / animation 3d fichier de compétences apprenant à claude le métier d'animateur 3d et les principes de mise en scène spatiale. guide l'agent dans la création d'animations 3d complexes, le rigging et la gestion des courbes d'animation.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">Gabriel Thomias</span>
+                        <a href="https://go.123-ia.fr/guide/skill/" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Skill Animateur 3D
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Claude Skill / Animation 3D</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Fichier de compétences apprenant à Claude le métier d&#x27;animateur 3D et les principes de mise en scène spatiale.</p>
+                    <p class="desc-line secondary">Guide l&#x27;agent dans la création d&#x27;animations 3D complexes, le rigging et la gestion des courbes d&#x27;animation.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://go.123-ia.fr/guide/skill/" target="_blank" rel="noopener noreferrer" class="card-url">go.123-ia.fr/guide/skill/</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://go.123-ia.fr/guide/skill/'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="framework" data-search="agent desktop vercel-labs agent framework / computer use interface en ligne de commande (cli) de computer use permettant aux agents autonomes de piloter l'environnement de bureau. exécute des actions de clic, de saisie et de navigation visuelle avec capture d'écran temps réel.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">vercel-labs</span>
+                        <a href="https://github.com/vercel-labs/agent-desktop" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Agent Desktop
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Agent Framework / Computer Use</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Interface en ligne de commande (CLI) de Computer Use permettant aux agents autonomes de piloter l&#x27;environnement de bureau.</p>
+                    <p class="desc-line secondary">Exécute des actions de clic, de saisie et de navigation visuelle avec capture d&#x27;écran temps réel.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/vercel-labs/agent-desktop" target="_blank" rel="noopener noreferrer" class="card-url">github:vercel-labs/agent-desktop</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/vercel-labs/agent-desktop'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="memory" data-search="ragflow infiniflow rag & context infrastructure moteur rag de nouvelle génération devenu infrastructure de contexte complète pour agents autonomes. extrait et structure des documents hétérogènes (pdf, tableaux, code) pour alimenter la mémoire agentique sans hallucination.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">infiniflow</span>
+                        <a href="https://github.com/infiniflow/ragflow" target="_blank" rel="noopener noreferrer" class="card-title">
+                            RAGFlow
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">RAG &amp; Context Infrastructure</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Moteur RAG de nouvelle génération devenu infrastructure de contexte complète pour agents autonomes.</p>
+                    <p class="desc-line secondary">Extrait et structure des documents hétérogènes (PDF, tableaux, code) pour alimenter la mémoire agentique sans hallucination.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/infiniflow/ragflow" target="_blank" rel="noopener noreferrer" class="card-url">github:infiniflow/ragflow</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/infiniflow/ragflow'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+            <article class="card" data-tag="framework" data-search="atticus mac saarthurr agent vocal / macos assistant vocal rapide pour macos fonctionnant directement avec votre abonnement claude pro / max sans clé api. délègue les tâches lourdes à des agents en arrière-plan, retient vos préférences et déclenche vos raccourcis.">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <span class="card-author">SaarthurR</span>
+                        <a href="https://github.com/SaarthurR/atticus-mac" target="_blank" rel="noopener noreferrer" class="card-title">
+                            Atticus Mac
+                            <svg class="link-icon" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                        </a>
+                    </div>
+                    <span class="card-badge">Agent Vocal / macOS</span>
+                </div>
+                <div class="card-body">
+                    <p class="desc-line">Assistant vocal rapide pour macOS fonctionnant directement avec votre abonnement Claude Pro / Max sans clé API.</p>
+                    <p class="desc-line secondary">Délègue les tâches lourdes à des agents en arrière-plan, retient vos préférences et déclenche vos raccourcis.</p>
+                </div>
+                <div class="card-footer">
+                    <a href="https://github.com/SaarthurR/atticus-mac" target="_blank" rel="noopener noreferrer" class="card-url">github:SaarthurR/atticus-mac</a>
+                    <button class="action-btn" onclick="navigator.clipboard.writeText('https://github.com/SaarthurR/atticus-mac'); this.innerText='Copié !'; setTimeout(() => this.innerText='Copier lien', 1500)">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                        Copier lien
+                    </button>
+                </div>
+            </article>
+        </main>
+    </div>
+
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const cards = document.querySelectorAll('.card');
+        const resultsCount = document.getElementById('resultsCount');
+
+        let currentFilter = 'all';
+
+        function filterCards() {
+            const query = searchInput.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const tag = card.getAttribute('data-tag');
+                const searchData = card.getAttribute('data-search');
+
+                const matchesFilter = (currentFilter === 'all') || (tag === currentFilter);
+                const matchesSearch = !query || searchData.includes(query);
+
+                if (matchesFilter && matchesSearch) {
+                    card.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            resultsCount.innerText = `Affichage de ${visibleCount} outil${visibleCount > 1 ? 's' : ''}`;
+        }
+
+        searchInput.addEventListener('input', filterCards);
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.getAttribute('data-filter');
+                filterCards();
+            });
+        });
+    </script>
+</body>
+</html>
